@@ -21,6 +21,12 @@ const fs = require("uxp").storage.localFileSystem;
 const scanBtn = document.getElementById("scanBtn");
 const logEl = document.getElementById("log");
 
+// Collapsible sections (advanced sliders + log).
+const advToggle = document.getElementById("advToggle");
+const advBody = document.getElementById("advBody");
+const logToggle = document.getElementById("logToggle");
+const logBody = document.getElementById("logBody");
+
 // Parameter sliders (Spectrum <sp-slider>; .value is a number).
 const rateEl = document.getElementById("rate");
 const minsizeEl = document.getElementById("minsize");
@@ -251,6 +257,7 @@ async function detectInClip(sequence, startSec, durSec, tmpFolder, baseName, rat
 // --- Scan the whole track, applying the selected output mode as it goes -----
 async function scanAndMark() {
     setBusy(true);
+    setSection(logToggle, logBody, true); // reveal the log so progress is visible
     resetLog("Scanning...");
     try {
         const mode = selectedMode || MODE_DEFAULT;
@@ -621,6 +628,19 @@ modeEl.addEventListener("change", function (e) {
     if (v) { selectedMode = v; }
     saveSettings();
 });
+
+function setSection(headEl, bodyEl, open) {
+    if (open) { bodyEl.classList.remove("collapsed"); }
+    else { bodyEl.classList.add("collapsed"); }
+    const tri = headEl.querySelector(".tri");
+    if (tri) { tri.innerHTML = open ? "&#9660;" : "&#9654;"; } // ▼ / ▶
+}
+function toggleSection(headEl, bodyEl) {
+    setSection(headEl, bodyEl, bodyEl.classList.contains("collapsed"));
+}
+
+advToggle.addEventListener("click", function () { toggleSection(advToggle, advBody); });
+logToggle.addEventListener("click", function () { toggleSection(logToggle, logBody); });
 
 loadSettings();
 refreshReadouts();

@@ -11,18 +11,16 @@
             margin: 0;
             padding: 12px;
             box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
+            overflow-y: auto;
         }
         h1 {
             font-size: 13px;
             font-weight: 600;
             margin: 0 0 6px 0;
-            flex: 0 0 auto;
         }
-        .hint { color: #9a9a9a; margin: 0 0 10px 0; flex: 0 0 auto; }
-        .row { margin-bottom: 10px; flex: 0 0 auto; }
-        .ctrl { flex: 0 0 auto; margin-bottom: 4px; }
+        .hint { color: #9a9a9a; margin: 0 0 10px 0; }
+        .row { margin-bottom: 10px; }
+        .ctrl { margin-bottom: 4px; }
         .ctrl sp-slider { width: 100%; display: block; }
         .ctrl-head {
             display: flex;
@@ -38,30 +36,36 @@
         }
         .sub { color: #8a8a8a; font-size: 10px; margin: 0 0 9px 0; }
         .controls {
-            flex: 0 0 auto;
             border-top: 1px solid #3a3a3a;
             padding-top: 10px;
-            margin-bottom: 6px;
+            margin-bottom: 10px;
         }
-        button {
-            width: 100%;
-            padding: 8px 10px;
-            font-size: 12px;
-            border-radius: 4px;
-            border: 1px solid #6d6d6d;
-            background: #2d2d2d;
-            color: #e8e8e8;
+        #scanBtn { width: 100%; }
+        /* Collapsible sections. */
+        .section { border-top: 1px solid #3a3a3a; }
+        .section-head {
+            display: flex;
+            align-items: center;
+            gap: 6px;
             cursor: pointer;
+            user-select: none;
+            font-size: 11px;
+            font-weight: 600;
+            color: #c8c8c8;
+            padding: 8px 0;
         }
-        button:hover { background: #383838; }
-        button:disabled { opacity: 0.5; cursor: default; }
-        button.primary { background: #2563b8; border-color: #2563b8; }
-        button.primary:hover { background: #2a6fcc; }
-        /* The log fills the remaining height and grows/shrinks with the panel. */
+        .section-head:hover { color: #e8e8e8; }
+        .section-head .tri {
+            display: inline-block;
+            width: 9px;
+            font-size: 9px;
+            color: #8a8a8a;
+        }
+        .section-body { padding-bottom: 8px; }
+        .section-body.collapsed { display: none; }
         #log {
-            flex: 1 1 auto;
             width: 100%;
-            min-height: 80px;
+            height: 220px;
             box-sizing: border-box;
             white-space: pre;
             font-family: "SF Mono", Menlo, Consolas, monospace;
@@ -93,28 +97,39 @@
             </sp-picker>
         </div>
         <div class="sub">Keep mode deletes no-face clips + linked audio (undoable).</div>
-        <div class="ctrl">
-            <div class="ctrl-head"><span>Sample rate</span><span class="val" id="rateVal">2.0 /s</span></div>
-            <sp-slider id="rate" min="0.5" max="10" step="0.5" value="2"></sp-slider>
-        </div>
-        <div class="sub">Frames checked per second (min 2/clip; stops at first face).</div>
-        <div class="ctrl">
-            <div class="ctrl-head"><span>Min face size</span><span class="val" id="minsizeVal">30 px</span></div>
-            <sp-slider id="minsize" min="10" max="200" step="1" value="30"></sp-slider>
-        </div>
-        <div class="sub">Smallest face to detect. Lower catches distant faces (slower).</div>
-        <div class="ctrl">
-            <div class="ctrl-head"><span>Detection threshold</span><span class="val" id="thresholdVal">45</span></div>
-            <sp-slider id="threshold" min="5" max="150" step="1" value="45"></sp-slider>
-        </div>
-        <div class="sub">Confidence needed. Higher = stricter, fewer false hits.</div>
     </div>
 
     <div class="row">
-        <button id="scanBtn" class="primary">Scan track</button>
+        <sp-button id="scanBtn" variant="cta" style="width:100%">Scan Sequence</sp-button>
     </div>
 
-    <textarea id="log" readonly>Ready.</textarea>
+    <div class="section">
+        <div class="section-head" id="advToggle"><span class="tri">&#9654;</span><span>Advanced options</span></div>
+        <div class="section-body collapsed" id="advBody">
+            <div class="ctrl">
+                <div class="ctrl-head"><span>Sample rate</span><span class="val" id="rateVal">2.0 /s</span></div>
+                <sp-slider id="rate" min="0.5" max="10" step="0.5" value="2"></sp-slider>
+            </div>
+            <div class="sub">Frames checked per second (min 2/clip; stops at first face).</div>
+            <div class="ctrl">
+                <div class="ctrl-head"><span>Min face size</span><span class="val" id="minsizeVal">30 px</span></div>
+                <sp-slider id="minsize" min="10" max="200" step="1" value="30"></sp-slider>
+            </div>
+            <div class="sub">Smallest face to detect. Lower catches distant faces (slower).</div>
+            <div class="ctrl">
+                <div class="ctrl-head"><span>Detection threshold</span><span class="val" id="thresholdVal">45</span></div>
+                <sp-slider id="threshold" min="5" max="150" step="1" value="45"></sp-slider>
+            </div>
+            <div class="sub">Confidence needed. Higher = stricter, fewer false hits.</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-head" id="logToggle"><span class="tri">&#9654;</span><span>Log</span></div>
+        <div class="section-body collapsed" id="logBody">
+            <textarea id="log" readonly>Ready.</textarea>
+        </div>
+    </div>
 
     <script src="lib/pako.min.js"></script>
     <script src="lib/pico.js"></script>

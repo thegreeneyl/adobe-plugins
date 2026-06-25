@@ -17,10 +17,10 @@
             "label": {
                 "default": "Face Detect"
             },
-            "minimumSize": { "width": 240, "height": 340 },
+            "minimumSize": { "width": 240, "height": 180 },
             "maximumSize": { "width": 2000, "height": 2000 },
-            "preferredDockedSize": { "width": 300, "height": 800 },
-            "preferredFloatingSize": { "width": 320, "height": 820 }
+            "preferredDockedSize": { "width": 300, "height": 240 },
+            "preferredFloatingSize": { "width": 320, "height": 260 }
         }
     ],
     "addon": {
