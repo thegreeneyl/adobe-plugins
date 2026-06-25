@@ -1,0 +1,16 @@
+# OS / editor cruft
+.DS_Store
+
+# Large downloaded tooling (not source)
+*.vsix
+
+# Adobe UXP Hybrid SDK sample project - download separately (see
+# plugin/com.thegreeneyl.facedetect/native/NATIVE_BUILD.md). It carries its own
+# build outputs and is not our source.
+plugin/template-dev/
+
+# Native build artifacts
+build/
+out/
+DerivedData/
+*.dSYM/

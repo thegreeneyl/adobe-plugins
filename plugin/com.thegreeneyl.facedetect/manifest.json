@@ -1,0 +1,34 @@
+{
+    "id": "com.thegreeneyl.facedetect",
+    "name": "Face Detect",
+    "version": "0.1.0",
+    "main": "index.html",
+    "manifestVersion": 6,
+    "host": [
+        {
+            "app": "premierepro",
+            "minVersion": "26.2.0"
+        }
+    ],
+    "entrypoints": [
+        {
+            "type": "panel",
+            "id": "facedetect.panel",
+            "label": {
+                "default": "Face Detect"
+            },
+            "minimumSize": { "width": 240, "height": 340 },
+            "maximumSize": { "width": 2000, "height": 2000 },
+            "preferredDockedSize": { "width": 300, "height": 800 },
+            "preferredFloatingSize": { "width": 320, "height": 820 }
+        }
+    ],
+    "addon": {
+        "name": "facedetect.uxpaddon"
+    },
+    "requiredPermissions": {
+        "localFileSystem": "fullAccess",
+        "allowCodeGenerationFromStrings": true,
+        "enableAddon": true
+    }
+}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <style>
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, "Segoe UI", sans-serif;
+            font-size: 12px;
+            color: #e8e8e8;
+            margin: 0;
+            padding: 12px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 {
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0 0 6px 0;
+            flex: 0 0 auto;
+        }
+        .hint { color: #9a9a9a; margin: 0 0 10px 0; flex: 0 0 auto; }
+        .row { margin-bottom: 10px; flex: 0 0 auto; }
+        .ctrl { flex: 0 0 auto; margin-bottom: 4px; }
+        .ctrl sp-slider { width: 100%; display: block; }
+        .ctrl-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #c8c8c8;
+            margin-bottom: 1px;
+        }
+        .ctrl-head .val {
+            color: #6fa8ff;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+        .sub { color: #8a8a8a; font-size: 10px; margin: 0 0 9px 0; }
+        .controls {
+            flex: 0 0 auto;
+            border-top: 1px solid #3a3a3a;
+            padding-top: 10px;
+            margin-bottom: 6px;
+        }
+        button {
+            width: 100%;
+            padding: 8px 10px;
+            font-size: 12px;
+            border-radius: 4px;
+            border: 1px solid #6d6d6d;
+            background: #2d2d2d;
+            color: #e8e8e8;
+            cursor: pointer;
+        }
+        button:hover { background: #383838; }
+        button:disabled { opacity: 0.5; cursor: default; }
+        button.primary { background: #2563b8; border-color: #2563b8; }
+        button.primary:hover { background: #2a6fcc; }
+        /* The log fills the remaining height and grows/shrinks with the panel. */
+        #log {
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 80px;
+            box-sizing: border-box;
+            white-space: pre;
+            font-family: "SF Mono", Menlo, Consolas, monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            color: #e8e8e8;
+            background: #1c1c1c;
+            border: 1px solid #3a3a3a;
+            border-radius: 4px;
+            padding: 8px;
+            resize: none;
+            overflow: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Face Detect</h1>
+    <p class="hint">Scans a video track for faces, then applies the chosen action.</p>
+
+    <div class="controls">
+        <div class="ctrl">
+            <div class="ctrl-head"><span>When done</span></div>
+            <sp-picker id="mode" size="m" style="width:100%">
+                <sp-menu slot="options">
+                    <sp-menu-item value="keep" selected>Keep only clips with a face (delete the rest)</sp-menu-item>
+                    <sp-menu-item value="range">Mark face clips (range markers)</sp-menu-item>
+                    <sp-menu-item value="interval">Mark every analyzed frame (diagnostic)</sp-menu-item>
+                </sp-menu>
+            </sp-picker>
+        </div>
+        <div class="sub">Keep mode deletes no-face clips + linked audio (undoable).</div>
+        <div class="ctrl">
+            <div class="ctrl-head"><span>Sample rate</span><span class="val" id="rateVal">2.0 /s</span></div>
+            <sp-slider id="rate" min="0.5" max="10" step="0.5" value="2"></sp-slider>
+        </div>
+        <div class="sub">Frames checked per second (min 2/clip; stops at first face).</div>
+        <div class="ctrl">
+            <div class="ctrl-head"><span>Min face size</span><span class="val" id="minsizeVal">30 px</span></div>
+            <sp-slider id="minsize" min="10" max="200" step="1" value="30"></sp-slider>
+        </div>
+        <div class="sub">Smallest face to detect. Lower catches distant faces (slower).</div>
+        <div class="ctrl">
+            <div class="ctrl-head"><span>Detection threshold</span><span class="val" id="thresholdVal">45</span></div>
+            <sp-slider id="threshold" min="5" max="150" step="1" value="45"></sp-slider>
+        </div>
+        <div class="sub">Confidence needed. Higher = stricter, fewer false hits.</div>
+    </div>
+
+    <div class="row">
+        <button id="scanBtn" class="primary">Scan track</button>
+    </div>
+
+    <textarea id="log" readonly>Ready.</textarea>
+
+    <script src="lib/pako.min.js"></script>
+    <script src="lib/pico.js"></script>
+    <script src="detector.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
