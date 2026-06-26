@@ -1,0 +1,29 @@
+{
+    "id": "com.thegreeneyl.removeshortclips",
+    "name": "Remove Short Clips",
+    "version": "0.1.0",
+    "main": "index.html",
+    "manifestVersion": 6,
+    "host": [
+        {
+            "app": "premierepro",
+            "minVersion": "26.2.0"
+        }
+    ],
+    "entrypoints": [
+        {
+            "type": "panel",
+            "id": "removeshortclips.panel",
+            "label": {
+                "default": "Remove Short Clips"
+            },
+            "minimumSize": { "width": 240, "height": 240 },
+            "maximumSize": { "width": 2000, "height": 2000 },
+            "preferredDockedSize": { "width": 300, "height": 300 },
+            "preferredFloatingSize": { "width": 320, "height": 320 }
+        }
+    ],
+    "requiredPermissions": {
+        "allowCodeGenerationFromStrings": true
+    }
+}

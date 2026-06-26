@@ -5,9 +5,9 @@
 *.vsix
 
 # Adobe UXP Hybrid SDK sample project - download separately (see
-# plugin/com.thegreeneyl.facedetect/native/NATIVE_BUILD.md). It carries its own
+# plugins/com.thegreeneyl.facedetect/native/NATIVE_BUILD.md). It carries its own
 # build outputs and is not our source.
-plugin/template-dev/
+plugins/template-dev/
 
 # Native build artifacts
 build/

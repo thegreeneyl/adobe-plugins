@@ -69,7 +69,7 @@ brew --prefix opencv
 2. Open its Xcode project (the SDK README points to it).
 3. Add **this project's** source file to the target, replacing the template's
    sample `module.cpp`:
-   `plugin/com.thegreeneyl.facedetect/native/src/facedetect.cpp`
+   `plugins/com.thegreeneyl.facedetect/native/src/facedetect.cpp`
    (it includes `UxpAddon.h` / `UxpAddonShared.h` and the OpenCV headers, and
    exports `detect(modelPath, imagePath, scoreThreshold)`).
 4. Keep the template's utility sources (from `src/utilities`) in the target —
@@ -119,7 +119,7 @@ codesign --force --sign - facedetect.uxpaddon
 The binary must live in an architecture subfolder — **not** the plugin root:
 
 ```
-plugin/com.thegreeneyl.facedetect/
+plugins/com.thegreeneyl.facedetect/
 ├── manifest.json
 ├── index.html
 ├── main.js
@@ -156,7 +156,7 @@ ls -la "mac/arm64/facedetect.uxpaddon"
 
 ## Step 8 — Switch the plugin to native (manifest edit)
 
-Edit `plugin/com.thegreeneyl.facedetect/manifest.json` to add the three Hybrid
+Edit `plugins/com.thegreeneyl.facedetect/manifest.json` to add the three Hybrid
 requirements: **manifestVersion 6**, the **`addon`** field, and the
 **`enableAddon`** permission. Replace the file with:
 

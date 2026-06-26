@@ -30,9 +30,46 @@
             margin-bottom: 1px;
         }
         .ctrl-head .val {
+            display: flex;
+            align-items: top;
+            gap: 2px;
             color: #6fa8ff;
             font-variant-numeric: tabular-nums;
             font-weight: 600;
+        }
+        /* Editable value readout: shows as a plain blue number; click to type
+           (dark edit box appears on focus), or drag the slider. */
+        .val-input {
+            -webkit-appearance: none;
+            appearance: none;
+            align-items: top;
+            width: 30px;
+            margin: 0;
+            padding: 0;
+            background-color: transparent;
+            border: 1px solid transparent;
+            border-radius: 3px;
+            color: inherit;
+            font: inherit;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            text-align: right;
+            cursor: pointer;
+        }
+        .val-input:hover { border-color: #3a3a3a; }
+        .val-input:focus {
+            border-color: #6fa8ff;
+            outline: none;
+            background-color: #000;
+            cursor: text;
+        }
+        .val .unit { 
+            color: #8a8a8a; 
+            font-weight: 400;
+        }
+        .ctrl-head .label, .ctrl-head .unit {
+            margin: 4px 4px 0 0;
+            padding: 0;
         }
         .sub { color: #8a8a8a; font-size: 10px; margin: 0 0 9px 0; }
         .controls {
@@ -40,7 +77,16 @@
             padding-top: 10px;
             margin-bottom: 10px;
         }
-        #scanBtn { width: 100%; }
+        .preview {
+            background: #1c1c1c;
+            border: 1px solid #3a3a3a;
+            border-radius: 4px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            color: #c8c8c8;
+        }
+        .preview .count { color: #6fa8ff; font-weight: 600; }
+        #applyBtn { width: 100%; }
         /* Collapsible sections. */
         .section { border-top: 1px solid #3a3a3a; }
         .section-head {
@@ -65,7 +111,7 @@
         .section-body.collapsed { display: none; }
         #log {
             width: 100%;
-            height: 220px;
+            height: 200px;
             box-sizing: border-box;
             white-space: pre;
             font-family: "SF Mono", Menlo, Consolas, monospace;
@@ -82,46 +128,23 @@
     </style>
 </head>
 <body>
-    <h1>Face Detect</h1>
-    <p class="hint">Scans a video track for faces, then applies the chosen action.</p>
+    <h1>Remove Short Clips</h1>
+    <p class="hint">Ripple-deletes clips shorter than the threshold on every video track, plus their linked audio.</p>
 
     <div class="controls">
         <div class="ctrl">
-            <div class="ctrl-head"><span>When done</span></div>
-            <sp-picker id="mode" size="m" style="width:100%">
-                <sp-menu slot="options">
-                    <sp-menu-item value="keep" selected>Keep only clips with a face (delete the rest)</sp-menu-item>
-                    <sp-menu-item value="range">Mark face clips (range markers)</sp-menu-item>
-                    <sp-menu-item value="interval">Mark every analyzed frame (diagnostic)</sp-menu-item>
-                </sp-menu>
-            </sp-picker>
+            <div class="ctrl-head"><span class="label">Remove clips shorter than</span><span class="val"><input class="val-input" id="thresholdVal" type="text" inputmode="decimal" /><span class="unit">s</span></span></div>
+            <sp-slider id="threshold" min="0.1" max="30" step="0.1" value="3"></sp-slider>
         </div>
-        <div class="sub">Keep mode deletes no-face clips + linked audio (undoable).</div>
+        <div class="sub">Clips whose timeline duration is below this are removed.</div>
+    </div>
+
+    <div class="preview">
+        <div id="preview">Loading...</div>
     </div>
 
     <div class="row">
-        <sp-button id="scanBtn" variant="cta" style="width:100%">Scan Sequence</sp-button>
-    </div>
-
-    <div class="section">
-        <div class="section-head" id="advToggle"><span class="tri">&#9654;</span><span>Advanced options</span></div>
-        <div class="section-body collapsed" id="advBody">
-            <div class="ctrl">
-                <div class="ctrl-head"><span>Sample rate</span><span class="val" id="rateVal">2.0 /s</span></div>
-                <sp-slider id="rate" min="0.5" max="10" step="0.5" value="2"></sp-slider>
-            </div>
-            <div class="sub">Frames checked per second (min 2/clip; stops at first face).</div>
-            <div class="ctrl">
-                <div class="ctrl-head"><span>Min face size</span><span class="val" id="minsizeVal">30 px</span></div>
-                <sp-slider id="minsize" min="10" max="200" step="1" value="30"></sp-slider>
-            </div>
-            <div class="sub">Smallest face to detect. Lower catches distant faces (slower).</div>
-            <div class="ctrl">
-                <div class="ctrl-head"><span>Detection threshold</span><span class="val" id="thresholdVal">45</span></div>
-                <sp-slider id="threshold" min="5" max="150" step="1" value="45"></sp-slider>
-            </div>
-            <div class="sub">Confidence needed. Higher = stricter, fewer false hits.</div>
-        </div>
+        <sp-button id="applyBtn" variant="cta" style="width:100%">Apply</sp-button>
     </div>
 
     <div class="section">
@@ -131,9 +154,6 @@
         </div>
     </div>
 
-    <script src="lib/pako.min.js"></script>
-    <script src="lib/pico.js"></script>
-    <script src="detector.js"></script>
     <script src="main.js"></script>
 </body>
 </html>

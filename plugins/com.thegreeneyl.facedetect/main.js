@@ -581,10 +581,43 @@ async function addFaceMarkerForClip(d) {
 }
 
 // --- Slider readouts + persistence ------------------------------------------
+// Two-way binds an editable text readout to its slider (Premiere-style): drag
+// the slider to update the field, or click the field and type to move the
+// slider. Typed values are clamped to the slider's min/max and snapped to step.
+function bindEditable(slider, input, fmt, after) {
+    function pushToInput() { input.value = fmt(parseFloat(slider.value)); }
+    function pullFromInput() {
+        let v = parseFloat(input.value);
+        if (isNaN(v)) { pushToInput(); return; }
+        const min = parseFloat(slider.min);
+        const max = parseFloat(slider.max);
+        const step = parseFloat(slider.step);
+        const base = isNaN(min) ? 0 : min;
+        if (!isNaN(step) && step > 0) {
+            v = Math.round((v - base) / step) * step + base;
+            v = parseFloat(v.toFixed(4));
+        }
+        if (!isNaN(min) && v < min) { v = min; }
+        if (!isNaN(max) && v > max) { v = max; }
+        slider.value = v;
+        pushToInput();
+        if (after) { after(); }
+    }
+    slider.addEventListener("input", function () { pushToInput(); if (after) { after(); } });
+    slider.addEventListener("change", function () { pushToInput(); if (after) { after(); } });
+    input.addEventListener("change", pullFromInput);
+    input.addEventListener("blur", pullFromInput);
+    input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); pullFromInput(); input.blur(); }
+    });
+    input.addEventListener("focus", function () { try { input.select(); } catch (e) { /* ignore */ } });
+    pushToInput();
+}
+
 function refreshReadouts() {
-    rateVal.textContent = (parseFloat(rateEl.value) || 0).toFixed(1) + " /s";
-    minsizeVal.textContent = minsizeEl.value + " px";
-    thresholdVal.textContent = thresholdEl.value;
+    rateVal.value = (parseFloat(rateEl.value) || 0).toFixed(1);
+    minsizeVal.value = String(Math.round(parseFloat(minsizeEl.value) || 0));
+    thresholdVal.value = String(Math.round(parseFloat(thresholdEl.value) || 0));
 }
 
 function saveSettings() {
@@ -612,16 +645,9 @@ function loadSettings() {
     try { modeEl.value = selectedMode; } catch (e) { /* ignore */ }
 }
 
-[rateEl, minsizeEl, thresholdEl].forEach(function (el) {
-    el.addEventListener("input", function () {
-        refreshReadouts();
-        saveSettings();
-    });
-    el.addEventListener("change", function () {
-        refreshReadouts();
-        saveSettings();
-    });
-});
+bindEditable(rateEl, rateVal, function (v) { return (isNaN(v) ? 0 : v).toFixed(1); }, saveSettings);
+bindEditable(minsizeEl, minsizeVal, function (v) { return String(Math.round(isNaN(v) ? 0 : v)); }, saveSettings);
+bindEditable(thresholdEl, thresholdVal, function (v) { return String(Math.round(isNaN(v) ? 0 : v)); }, saveSettings);
 
 modeEl.addEventListener("change", function (e) {
     const v = (e && e.target && e.target.value) || modeEl.value;
