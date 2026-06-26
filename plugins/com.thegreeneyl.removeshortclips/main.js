@@ -116,6 +116,39 @@ async function refreshPreview() {
     }
 }
 
+// UXP doesn't reliably fire focus / visibility / "active sequence changed"
+// events for docked panels, so we poll instead. To keep polling cheap we first
+// compute a lightweight signature (project present? + sequence name + video
+// clip count + threshold) and only run the full preview (which reads every
+// clip's in/out point) when that signature actually changes.
+let _sigCache = null;
+async function previewSignature() {
+    const project = await ppro.Project.getActiveProject();
+    if (!project) { return "noproject"; }
+    const sequence = await project.getActiveSequence();
+    if (!sequence) { return "noseq"; }
+    const CLIP = ppro.Constants.TrackItemType.CLIP;
+    const trackCount = await sequence.getVideoTrackCount();
+    let total = 0;
+    for (let t = 0; t < trackCount; t++) {
+        const track = await sequence.getVideoTrack(t);
+        const items = await track.getTrackItems(CLIP, false);
+        total += items ? items.length : 0;
+    }
+    return sequence.name + "|" + trackCount + "|" + total + "|" + getThreshold();
+}
+
+async function pollPreview() {
+    if (_previewing) { return; }
+    let sig;
+    try { sig = await previewSignature(); }
+    catch (e) { sig = "err"; }
+    if (sig !== _sigCache) {
+        _sigCache = sig;
+        refreshPreview();
+    }
+}
+
 // --- Removal ----------------------------------------------------------------
 // Deletes one video clip (matched by its start/end, within ~1 frame) plus its
 // linked audio (same boundary match on every audio track), ripple, in a single
@@ -355,13 +388,13 @@ function toggleSection(headEl, bodyEl) {
 logToggle.addEventListener("click", function () { toggleSection(logToggle, logBody); });
 applyBtn.addEventListener("click", run);
 
-// Auto-refresh the preview whenever the panel regains focus/visibility, so the
-// count stays current after switching sequences or editing the timeline
-// elsewhere (UXP gives no explicit "active sequence changed" event).
-window.addEventListener("focus", refreshPreview);
+// Keep the preview current. Polling is the reliable mechanism (see pollPreview);
+// focus/visibility are kept as best-effort immediate nudges where they do fire.
+window.addEventListener("focus", pollPreview);
 document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) { refreshPreview(); }
+    if (!document.hidden) { pollPreview(); }
 });
+setInterval(pollPreview, 1000);
 
 loadSettings();
 refreshReadout();

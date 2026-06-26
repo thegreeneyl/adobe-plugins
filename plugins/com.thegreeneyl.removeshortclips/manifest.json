@@ -17,10 +17,10 @@
             "label": {
                 "default": "Remove Short Clips"
             },
-            "minimumSize": { "width": 240, "height": 240 },
+            "minimumSize": { "width": 260, "height": 340 },
             "maximumSize": { "width": 2000, "height": 2000 },
-            "preferredDockedSize": { "width": 300, "height": 300 },
-            "preferredFloatingSize": { "width": 320, "height": 320 }
+            "preferredDockedSize": { "width": 300, "height": 320 },
+            "preferredFloatingSize": { "width": 320, "height": 340 }
         }
     ],
     "requiredPermissions": {
