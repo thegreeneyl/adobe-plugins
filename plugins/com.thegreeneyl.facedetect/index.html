@@ -37,6 +37,11 @@
             font-variant-numeric: tabular-nums;
             font-weight: 600;
         }
+        .mode-picker {
+            width: 100%;
+            margin: 8px 0 3px 0;
+            padding: 0;
+        }
         /* Editable value readout: shows as a plain blue number; click to type
            (dark edit box appears on focus), or drag the slider. */
         .val-input {
@@ -125,7 +130,7 @@
     <div class="controls">
         <div class="ctrl">
             <div class="ctrl-head"><span>When done</span></div>
-            <sp-picker id="mode" size="m" style="width:100%">
+            <sp-picker class="mode-picker" id="mode" size="m" style="width:100%">
                 <sp-menu slot="options">
                     <sp-menu-item value="keep" selected>Keep only clips with a face (delete the rest)</sp-menu-item>
                     <sp-menu-item value="range">Mark face clips (range markers)</sp-menu-item>
